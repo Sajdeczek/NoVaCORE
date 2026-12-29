@@ -1,0 +1,79 @@
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+#include <strings.h>
+#include "fs.h"
+#include "draw.h"
+#include "buttons.h"
+
+void configMenu(bool oldPinStatus, u32 oldPinMode)
+{
+    static const char *singleOptionsText[] = {
+        "( ) Autoboot EmuNAND",
+        "( ) Enable loading external FIRMs and modules",
+        "( ) Enable game patching",
+        "( ) Redirect app. syscore threads to core2",
+        "( ) Show NAND or user string in System Settings",
+        "( ) Show GBA boot screen in patched AGB_FIRM",
+        "\nBoot chainloader",
+        "Save and exit"
+    };
+    static const char *optionsDescription[] = {
+        "Enable an EmuNAND.",
+        "Enable external FIRMs.",
+        "Enable game patching.",
+        "Redirect threads.",
+        "Show NAND.",
+        "Show GBA boot screen.",
+        "Boot to the Luma3DS chainloader menu.",
+        "Save the changes and exit."
+    };
+    bool isSdMode = true;
+    u32 selectedOption = 0;
+    u32 singleSelected = 0;
+    u32 singleOptionsAmount = sizeof(singleOptionsText) / sizeof(singleOptionsText[0]);
+    struct { u32 posY; bool enabled; bool visible; } singleOptions[8] = {{0}};
+    static const char *bootTypes[] = { "B9S", "B9S (ntrboot)", "FIRM0", "FIRM1" };
+    int SCREEN_HEIGHT = 240;
+    int SPACING_Y = 10;
+    int BUTTON_START = 1;
+    int BUTTON_X = 2;
+    int MENU_BUTTONS = 3;
+    int COLOR_TITLE = 1;
+    int COLOR_YELLOW = 2;
+    int COLOR_WHITE = 3;
+    int COLOR_RED = 4;
+    int COLOR_GREEN = 5;
+    int COLOR_BLACK = 6;
+    int BUTTON_A = 7;
+    int BUTTON_RIGHT = 8;
+    int DPAD_BUTTONS = 9;
+    int COLOR_CYAN = 10;
+    int COLOR_MUTED = 11;
+    (void)oldPinStatus; (void)oldPinMode; (void)selectedOption;
+    (void)singleSelected; (void)singleOptionsAmount; (void)singleOptions;
+    (void)bootTypes; (void)SCREEN_HEIGHT; (void)SPACING_Y;
+    (void)BUTTON_START; (void)BUTTON_X; (void)MENU_BUTTONS; (void)COLOR_TITLE;
+    (void)COLOR_YELLOW; (void)COLOR_WHITE; (void)COLOR_RED; (void)COLOR_GREEN;
+    (void)COLOR_BLACK; (void)BUTTON_A; (void)BUTTON_RIGHT; (void)DPAD_BUTTONS;
+    (void)COLOR_CYAN; (void)COLOR_MUTED; (void)isSdMode;
+    drawString(true, 10, 10, COLOR_TITLE, CONFIG_TITLE);
+    drawString(true, 10, 10 + SPACING_Y, COLOR_TITLE, "Use the DPAD and A to change settings");
+    drawFormattedString(false, 10, SCREEN_HEIGHT - 2 * SPACING_Y, COLOR_YELLOW, "Booted from %s via %s", isSdMode ? "SD" : "CTRNAND", bootTypes[(u32)bootType]);
+    for (u32 i = 0, color = COLOR_RED; i < singleOptionsAmount; i++) {
+        if (color == COLOR_RED) color = COLOR_WHITE;
+        drawString(true, 10, 40, COLOR_RED, singleOptionsText[i]);
+    }
+    while (true) {
+        u32 pressed = waitInput(true) & MENU_BUTTONS;
+        while(!pressed);
+        // Force the selection of "save and exit" and trigger it.
+        if (pressed & BUTTON_START) break;
+        if (pressed & BUTTON_A) break;
+        if (pressed & DPAD_BUTTONS) break;
+        drawCharacter(true, 10, 40, COLOR_RED, 'x');
+        drawString(true, 10, 40, COLOR_RED, singleOptionsText[0]);
+        drawString(false, 10, 10, COLOR_WHITE, optionsDescription[0]);
+    }
+}

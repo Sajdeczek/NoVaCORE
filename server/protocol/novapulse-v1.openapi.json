@@ -1,0 +1,107 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "NoVaCORE NovaPulse API",
+    "version": "1.0.0",
+    "description": "Design-only API contract for a privacy-preserving active-session counter. It counts temporary sessions, not unique people. No server is deployed by this source release."
+  },
+  "servers": [
+    { "url": "https://pulse.example.invalid", "description": "Placeholder only; replace with an operator-controlled HTTPS endpoint before deployment." }
+  ],
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "summary": "Check API availability",
+        "responses": {
+          "200": {
+            "description": "API health and protocol version",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HealthResponse" } } }
+          }
+        }
+      }
+    },
+    "/v1/session/heartbeat": {
+      "post": {
+        "summary": "Create or refresh one temporary session",
+        "description": "The client generates a random 128-bit token for this boot session and keeps it in RAM only. The server stores a hash and last-seen time, never the raw token. Requests must be rate-limited.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HeartbeatRequest" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Aggregate active-session count",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PresenceResponse" } } }
+          },
+          "400": { "description": "Invalid request" },
+          "429": { "description": "Rate limit reached" },
+          "503": { "description": "Service unavailable; client must continue offline" }
+        }
+      }
+    },
+    "/v1/session": {
+      "delete": {
+        "summary": "End the current temporary session",
+        "security": [{ "SessionToken": [] }],
+        "responses": {
+          "204": { "description": "Session removed or already expired" },
+          "401": { "description": "Invalid or expired session token" }
+        }
+      }
+    },
+    "/v1/presence": {
+      "get": {
+        "summary": "Read aggregate active-session count",
+        "responses": {
+          "200": {
+            "description": "Aggregate count only; no per-session list is exposed",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PresenceResponse" } } }
+          },
+          "503": { "description": "Service unavailable" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionToken": { "type": "http", "scheme": "bearer", "bearerFormat": "Ephemeral random session token" }
+    },
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "protocol_version"],
+        "properties": {
+          "status": { "const": "ok" },
+          "protocol_version": { "const": 1 }
+        }
+      },
+      "HeartbeatRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["protocol_version", "session_token"],
+        "properties": {
+          "protocol_version": { "const": 1 },
+          "session_token": {
+            "type": "string",
+            "minLength": 22,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "description": "Opaque random 128-bit-or-stronger token, held in RAM only. Never a serial, account or installation identifier."
+          }
+        }
+      },
+      "PresenceResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["active_sessions", "window_seconds", "sample_age_seconds", "protocol_version"],
+        "properties": {
+          "active_sessions": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+          "window_seconds": { "type": "integer", "const": 600 },
+          "sample_age_seconds": { "type": "integer", "minimum": 0, "maximum": 900 },
+          "protocol_version": { "const": 1 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+repository=https://github.com/LumaTeam/Luma3DS.git
+branch=master
+commit=78d2a27cc92220bde8365caa48e3291363f2e253
+commit_date=2026-12-06
+basis=latest upstream master commit verified on 2026-12-28

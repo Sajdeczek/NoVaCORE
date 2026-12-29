@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240">
+<title>NoVa</title>
+<rect width="400" height="240" fill="#000000"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M130 125V91L156 125V91" stroke="#53bec1" stroke-width="4"/>
+  <rect x="155.5" y="98" width="22" height="26" rx="11" stroke="#eef2f3" stroke-width="3"/>
+  <path d="M202 91L215 125L228 91" stroke="#eef2f3" stroke-width="3"/>
+  <path d="M249 99C235 99 235 123 249 123C256 123 259 117 259 111V99M259 99V125" stroke="#eef2f3" stroke-width="3"/>
+</g>
+</svg>

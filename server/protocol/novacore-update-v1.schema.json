@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://novacore.example.invalid/protocol/update-v1.schema.json",
+  "title": "NoVaCORE signed update manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "channel", "version", "models", "min_boot9strap", "package", "signature"],
+  "properties": {
+    "schema": { "const": 1 },
+    "channel": { "enum": ["stable", "beta", "dev"] },
+    "version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["major", "minor", "patch"],
+      "properties": {
+        "major": { "type": "integer", "minimum": 0, "maximum": 999 },
+        "minor": { "type": "integer", "minimum": 0, "maximum": 999 },
+        "patch": { "type": "integer", "minimum": 0, "maximum": 999 }
+      }
+    },
+    "models": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "items": { "enum": ["old3ds", "new3ds"] }
+    },
+    "min_boot9strap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["major", "minor"],
+      "properties": {
+        "major": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "minor": { "type": "integer", "minimum": 0, "maximum": 65535 }
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "url", "size", "sha256"],
+      "properties": {
+        "kind": { "const": "complete-sd-zip" },
+        "url": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "size": { "type": "integer", "minimum": 4096, "maximum": 16777216 },
+        "sha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$" }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "key_id", "value"],
+      "properties": {
+        "algorithm": { "const": "Ed25519" },
+        "key_id": { "type": "string", "minLength": 1, "maxLength": 23 },
+        "value": { "type": "string", "pattern": "^[A-Fa-f0-9]{128}$" }
+      }
+    }
+  }
+}

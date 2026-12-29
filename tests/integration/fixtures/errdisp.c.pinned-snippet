@@ -1,0 +1,25 @@
+#include <3ds.h>
+#include "errdisp.h"
+#include "draw.h"
+#include "menu.h"
+#include "memory.h"
+#include "fmt.h"
+#include "ifile.h"
+
+extern Handle preTerminationEvent;
+
+static void ERRF_DisplayError(ERRF_FatalErrInfo *info)
+{
+    Draw_Lock();
+
+    u32 posY = Draw_DrawString(10, 10, COLOR_RED, "An error occurred (ErrDisp)");
+    char buf[0x400];
+    ERRF_FormatError(buf, info, false);
+    posY = posY < 30 ? 30 : posY;
+
+    posY = Draw_DrawString(10, posY, COLOR_WHITE, buf);
+    posY = Draw_DrawString(10, posY + SPACING_Y, COLOR_WHITE, "Press any button to reboot.");
+
+    Draw_FlushFramebuffer();
+    Draw_Unlock();
+}

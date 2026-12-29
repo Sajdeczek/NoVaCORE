@@ -1,0 +1,42 @@
+#include <3ds.h>
+#include "menu.h"
+#include "draw.h"
+#include "fmt.h"
+#include "memory.h"
+#include "ifile.h"
+#include "menus.h"
+#include "utils.h"
+#include "luma_config.h"
+#include "menus/n3ds.h"
+#include "menus/cheats.h"
+#include "minisoc.h"
+#include "plugin.h"
+#include "menus/screen_filters.h"
+#include "shell.h"
+
+void menuThreadMain(void)
+{
+    while(!preTerminationRequested)
+    {
+        svcSleepThread(50 * 1000 * 1000LL);
+        if (menuShouldExit)
+            continue;
+
+        Cheat_ApplyCheats();
+        u32 kHeld = scanHeldKeys();
+
+        if(((kHeld & menuCombo) == menuCombo) && !g_blockMenuOpen)
+        {
+            menuEnter();
+            if(isN3DS) N3DSMenu_UpdateStatus();
+            PluginLoader__UpdateMenu();
+            menuShow(&rosalinaMenu);
+            menuLeave();
+        }
+
+        if (saveSettingsRequest) {
+            LumaConfig_SaveSettings();
+            saveSettingsRequest = false;
+        }
+    }
+}

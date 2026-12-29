@@ -1,0 +1,13 @@
+#include <3ds.h>
+#include "menu.h"
+bool menuShouldExit = false;
+static void handleShellOpened(void) { }
+static void handleShellNotification(u32 notificationId)
+{
+    if (notificationId == 0x213) {
+        handleShellOpened();
+        menuShouldExit = false;
+    } else {
+        menuShouldExit = true;
+    }
+}
